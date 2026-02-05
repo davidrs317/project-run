@@ -1,0 +1,131 @@
+#+title: Project Run
+#+author: David Sullivan
+#+description: Literate program for Emacs package that creates a function and related variable to run a project using the compilation buffer. The package is intended to be an extension of project.el. It's inspiration comes from the ~projectile-run~ function in projectile.el.
+#+property: header-args :noweb yes :tangle ./project-run.el
+* Conventional Header
+Create a header containing the following:
+- FILENAME
+- DESCRIPTION
+- lexical binding
+- COPYRIGHT
+- AUTHOR
+- DATE CREATED
+- VERSION
+- KEYWORDS
+- URL
+- PACKAGE-REQUIRES
+#+begin_src elisp :lexical t
+;; project-run.el --- Use `compile' to run project -*- lexical-binding: t; -*-
+
+;; Copyright (C) 2026 David Sullivan
+
+;; Author: David Sullivan
+;; Created: 02 Feb 2026
+;; Version: 0.1
+;; Keywords: project, run, compile
+;; URL: https://github.com/davidrs317/project-run
+;; Package-Requires: ((project "0.11.1"))
+
+#+end_src
+* License Information
+Project will use GPL-3 license. Will be publicly distributable and copyable under this license.
+#+begin_src elisp :lexical t
+;; This file is not part of GNU Emacs.
+
+;; This program is free software: you can redistribute it and/or modify it under
+;; the terms of the GNU General Public License as published by the Free Software
+;; Foundation (FSF), either version 3 of the License, or (at the option of the
+;; reader) any later version.
+
+;; This program is distributed in the hope that it will be useful, but WITHOUT
+;; ANY WARRANTY; without even the implied warranty of MERCHANTABILITY or FITNESS
+;; FOR A PARTICULAR PURPOSE. See the GNU General Public License for more
+;; details.
+
+;; A copy of the GNU General Public License should have been received along with
+;; this program. If not, see <http://www.gnu.org/licenses/>.
+
+#+end_src
+* Commentary
+Introductory comments explaining how project-run.el works.
+#+begin_src elisp :lexical t
+;;; Commentary:
+;; This package provides an interface for executing a command to perform the
+;; "run step" of a program. This is a convenience interface because it uses
+;; the same `compile' functionality as `project-compile' but is useful for
+;; projects with run steps that are separate from their compile step.
+
+#+end_src
+* Implementation
+Package implementation will be broken into subsections that are tangled into one section using ~org-babel~'s noweb utility.
+** Group Creation 
+:PROPERTIES:
+:header-args: :noweb-ref project-run-group
+:END:
+Package will define a subgroup of ~project~ called ~project-run~ to hold the customizable variables and functions of this package.
+#+begin_src elisp :lexical t
+(defgroup project-run nil
+  "Provide an interface to execute \"run step\" commands on a project."
+  :group 'project
+  :prefix "project-configure")
+
+#+end_src
+** Customizable Variables
+:PROPERTIES:
+:header-args: :noweb-ref project-run-customize
+:END:
+Package variables that will be exposed to the Emacs ~customize~ interface. Unless otherwise stated, they should all be in the ~project-run~ group defined above.
+#+begin_src elisp :lexical t
+;;; ###autoload
+(defcustom project-run-command ""
+  "Command to run in order to execute a project's run step.
+The default value is an empty string."
+  :group 'project-run
+  :type 'string)
+
+#+end_src
+** Package Functions
+:PROPERTIES:
+:header-args: :noweb-ref project-run-functions
+:END:
+~defun~\s to define package behavior will live here
+#+begin_src elisp :lexical t
+;;;###autoload
+(defun project-run-run ()
+  "Execute the `project-run-command' to perform project's run step."
+  (declare (interactive-only compile))
+  (interactive)
+  (let ((default-directory (project-root (project-current t)))
+		(compilation-buffer-name-function
+		 (or project-compilation-buffer-name-function
+			 compilation-buffer-name-function)))
+	(compile project-run-command)))
+#+end_src
+** footer
+:PROPERTIES:
+:header-args: :noweb-ref project-run-footer
+:END:
+include package provision and end of code comment
+#+begin_src elisp :lexical t
+(provide 'project-run)
+;;; project-run.el ends here
+#+end_src
+** putting it all together
+noweb references will live here to tangle all the source code into one section in the ~project-run.el~ file.
+#+begin_src elisp :lexical t
+;;; Code:
+
+<<project-run-group>>
+
+<<project-run-customize>>
+
+<<project-run-functions>>
+
+<<project-run-footer>>
+#+end_src
+* Local Variables
+
+# Local Variables:
+# eval: (add-hook 'after-save-hook (lambda nil (if (y-or-n-p "Tangle?") (org-babel-tangle))) nil t)
+# flycheck-disabled-checkers: (emacs-lisp-checkdoc)
+# End:
